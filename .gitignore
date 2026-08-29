@@ -1,0 +1,6 @@
+data/
+cache/
+.venv/
+results/*.npy
+__pycache__/
+*.pyc

@@ -1,0 +1,17 @@
+# Pin numpy FIRST so pip resolves it before xgboost/lightgbm can pull in 2.x.
+# torch 2.2.2 was compiled against numpy 1.x and breaks on numpy 2.x.
+numpy==1.26.4
+torch==2.2.2
+transformers==4.40.2
+scikit-learn==1.4.2
+xgboost==2.0.3
+lightgbm==4.3.0
+scipy==1.11.4
+pandas>=2.0
+
+# Install order matters on this platform:
+#   pip install -r requirements.txt
+#
+# Colab: do NOT use these pins. Colab ships torch 2.5+ / transformers 4.50+
+# which are mutually compatible. Just:
+#   pip install xgboost==2.0.3 lightgbm==4.3.0 scikit-learn==1.4.2 scipy==1.11.4

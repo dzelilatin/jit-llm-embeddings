@@ -1,0 +1,120 @@
+
+============================================================
+FULL RUN  backbone=codebert
+============================================================
+Loading data ...
+  train    16374 rows  buggy=1390
+  valid     5465 rows  buggy=467
+  test      5480 rows  buggy=475
+  pos_weight=10.78  test_label='test'  output=results.csv
+
+--- Config A_metrics ---
+  X_train (16374, 14)  X_test (5480, 14)
+  LogReg               seed=42 ... f1=0.221  auc=0.660  gmean=0.562  time=0.0s
+  LogReg               seed=123 ... f1=0.221  auc=0.660  gmean=0.562  time=0.0s
+  LogReg               seed=456 ... f1=0.221  auc=0.660  gmean=0.562  time=0.0s
+  GaussianNB           seed=42 ... f1=0.243  auc=0.632  gmean=0.517  time=0.0s
+  GaussianNB           seed=123 ... f1=0.243  auc=0.632  gmean=0.517  time=0.0s
+  GaussianNB           seed=456 ... f1=0.243  auc=0.632  gmean=0.517  time=0.0s
+  DecisionTree         seed=42 ... f1=0.125  auc=0.523  gmean=0.328  time=0.1s
+  DecisionTree         seed=123 ... f1=0.121  auc=0.520  gmean=0.327  time=0.1s
+  DecisionTree         seed=456 ... f1=0.129  auc=0.525  gmean=0.332  time=0.1s
+  KNN                  seed=42 ... f1=0.080  auc=0.573  gmean=0.218  time=0.0s
+  KNN                  seed=123 ... f1=0.080  auc=0.573  gmean=0.218  time=0.0s
+  KNN                  seed=456 ... f1=0.080  auc=0.573  gmean=0.218  time=0.0s
+  SVC                  seed=42 ... f1=0.175  auc=0.570  gmean=0.499  time=63.4s
+  SVC                  seed=123 ... f1=0.175  auc=0.570  gmean=0.499  time=62.3s
+  SVC                  seed=456 ... f1=0.175  auc=0.570  gmean=0.499  time=62.5s
+  RandomForest         seed=42 ... f1=0.021  auc=0.631  gmean=0.103  time=0.5s
+  RandomForest         seed=123 ... f1=0.021  auc=0.651  gmean=0.103  time=0.5s
+  RandomForest         seed=456 ... f1=0.025  auc=0.637  gmean=0.112  time=0.5s
+  AdaBoost             seed=42 ... f1=0.201  auc=0.582  gmean=0.575  time=1.3s
+  AdaBoost             seed=123 ... f1=0.201  auc=0.582  gmean=0.575  time=1.2s
+  AdaBoost             seed=456 ... f1=0.201  auc=0.582  gmean=0.575  time=1.3s
+  GradientBoosting     seed=42 ... f1=0.247  auc=0.672  gmean=0.594  time=3.0s
+  GradientBoosting     seed=123 ... f1=0.247  auc=0.671  gmean=0.593  time=2.9s
+  GradientBoosting     seed=456 ... f1=0.247  auc=0.672  gmean=0.594  time=2.9s
+  XGBoost              seed=42 ... f1=0.176  auc=0.635  gmean=0.385  time=0.2s
+  XGBoost              seed=123 ... f1=0.176  auc=0.635  gmean=0.385  time=0.2s
+  XGBoost              seed=456 ... f1=0.176  auc=0.635  gmean=0.385  time=0.2s
+  LightGBM             seed=42 ... f1=0.249  auc=0.658  gmean=0.526  time=0.1s
+  LightGBM             seed=123 ... f1=0.249  auc=0.658  gmean=0.526  time=0.1s
+  LightGBM             seed=456 ... f1=0.249  auc=0.658  gmean=0.526  time=0.1s
+  MLP                  seed=42 ... f1=0.130  auc=0.548  gmean=0.329  time=24.7s
+  MLP                  seed=123 ... f1=0.117  auc=0.541  gmean=0.314  time=24.2s
+  MLP                  seed=456 ... f1=0.127  auc=0.539  gmean=0.321  time=24.3s
+
+--- Config B_embeddings ---
+  X_train (16374, 768)  X_test (5480, 768)
+  LogReg               seed=42 ... f1=0.341  auc=0.798  gmean=0.722  time=9.2s
+  LogReg               seed=123 ... f1=0.341  auc=0.798  gmean=0.722  time=9.3s
+  LogReg               seed=456 ... f1=0.341  auc=0.798  gmean=0.722  time=9.3s
+  GaussianNB           seed=42 ... f1=0.190  auc=0.597  gmean=0.563  time=0.2s
+  GaussianNB           seed=123 ... f1=0.190  auc=0.597  gmean=0.563  time=0.2s
+  GaussianNB           seed=456 ... f1=0.190  auc=0.597  gmean=0.563  time=0.2s
+  DecisionTree         seed=42 ... f1=0.196  auc=0.558  gmean=0.423  time=19.6s
+  DecisionTree         seed=123 ... f1=0.198  auc=0.559  gmean=0.426  time=19.3s
+  DecisionTree         seed=456 ... f1=0.192  auc=0.555  gmean=0.415  time=19.5s
+  KNN                  seed=42 ... f1=0.103  auc=0.641  gmean=0.257  time=0.0s
+  KNN                  seed=123 ... f1=0.103  auc=0.641  gmean=0.257  time=0.0s
+  KNN                  seed=456 ... f1=0.103  auc=0.641  gmean=0.257  time=0.0s
+  SVC                  seed=42 ... f1=0.364  auc=0.815  gmean=0.716  time=503.9s
+  SVC                  seed=123 ... f1=0.364  auc=0.815  gmean=0.716  time=1478.5s
+  SVC                  seed=456 ... f1=0.364  auc=0.815  gmean=0.716  time=402.1s
+  RandomForest         seed=42 ... f1=0.021  auc=0.732  gmean=0.103  time=6.0s
+  RandomForest         seed=123 ... f1=0.017  auc=0.725  gmean=0.092  time=6.2s
+  RandomForest         seed=456 ... f1=0.025  auc=0.724  gmean=0.112  time=6.5s
+  AdaBoost             seed=42 ... f1=0.300  auc=0.761  gmean=0.681  time=147.5s
+  AdaBoost             seed=123 ... f1=0.300  auc=0.761  gmean=0.681  time=464.3s
+  AdaBoost             seed=456 ... f1=0.300  auc=0.761  gmean=0.681  time=148.7s
+  GradientBoosting     seed=42 ... f1=0.315  auc=0.782  gmean=0.687  time=403.6s
+  GradientBoosting     seed=123 ... f1=0.316  auc=0.783  gmean=0.688  time=403.9s
+  GradientBoosting     seed=456 ... f1=0.315  auc=0.782  gmean=0.687  time=415.4s
+  XGBoost              seed=42 ... f1=0.187  auc=0.764  gmean=0.359  time=14.4s
+  XGBoost              seed=123 ... f1=0.187  auc=0.764  gmean=0.359  time=14.5s
+  XGBoost              seed=456 ... f1=0.187  auc=0.764  gmean=0.359  time=14.4s
+  LightGBM             seed=42 ... f1=0.328  auc=0.787  gmean=0.574  time=8.2s
+  LightGBM             seed=123 ... f1=0.328  auc=0.787  gmean=0.574  time=5.1s
+  LightGBM             seed=456 ... f1=0.328  auc=0.787  gmean=0.574  time=4.8s
+  MLP                  seed=42 ... f1=0.255  auc=0.761  gmean=0.473  time=111.6s
+  MLP                  seed=123 ... f1=0.259  auc=0.780  gmean=0.463  time=23.0s
+  MLP                  seed=456 ... f1=0.253  auc=0.779  gmean=0.455  time=29.8s
+
+--- Config C_hybrid ---
+  X_train (16374, 782)  X_test (5480, 782)
+  LogReg               seed=42 ... f1=0.372  auc=0.830  gmean=0.730  time=9.7s
+  LogReg               seed=123 ... f1=0.372  auc=0.830  gmean=0.730  time=9.6s
+  LogReg               seed=456 ... f1=0.372  auc=0.830  gmean=0.730  time=9.7s
+  GaussianNB           seed=42 ... f1=0.192  auc=0.603  gmean=0.568  time=0.3s
+  GaussianNB           seed=123 ... f1=0.192  auc=0.603  gmean=0.568  time=0.2s
+  GaussianNB           seed=456 ... f1=0.192  auc=0.603  gmean=0.568  time=0.2s
+  DecisionTree         seed=42 ... f1=0.234  auc=0.579  gmean=0.453  time=17.6s
+  DecisionTree         seed=123 ... f1=0.230  auc=0.577  gmean=0.451  time=16.9s
+  DecisionTree         seed=456 ... f1=0.225  auc=0.574  gmean=0.444  time=17.5s
+  KNN                  seed=42 ... f1=0.143  auc=0.647  gmean=0.298  time=0.1s
+  KNN                  seed=123 ... f1=0.143  auc=0.647  gmean=0.298  time=0.0s
+  KNN                  seed=456 ... f1=0.143  auc=0.647  gmean=0.298  time=0.0s
+  SVC                  seed=42 ... f1=0.415  auc=0.850  gmean=0.720  time=394.3s
+  SVC                  seed=123 ... f1=0.415  auc=0.850  gmean=0.720  time=396.7s
+  SVC                  seed=456 ... f1=0.415  auc=0.850  gmean=0.720  time=1279.4s
+  RandomForest         seed=42 ... f1=0.016  auc=0.792  gmean=0.092  time=5.6s
+  RandomForest         seed=123 ... f1=0.017  auc=0.786  gmean=0.092  time=5.9s
+  RandomForest         seed=456 ... f1=0.017  auc=0.788  gmean=0.092  time=6.2s
+  AdaBoost             seed=42 ... f1=0.386  auc=0.835  gmean=0.728  time=149.5s
+  AdaBoost             seed=123 ... f1=0.386  auc=0.835  gmean=0.728  time=151.5s
+  AdaBoost             seed=456 ... f1=0.386  auc=0.835  gmean=0.728  time=149.5s
+  GradientBoosting     seed=42 ... f1=0.448  auc=0.853  gmean=0.752  time=402.3s
+  GradientBoosting     seed=123 ... f1=0.448  auc=0.853  gmean=0.752  time=406.5s
+  GradientBoosting     seed=456 ... f1=0.448  auc=0.853  gmean=0.752  time=428.1s
+  XGBoost              seed=42 ... f1=0.484  auc=0.856  gmean=0.604  time=12.4s
+  XGBoost              seed=123 ... f1=0.484  auc=0.856  gmean=0.604  time=12.8s
+  XGBoost              seed=456 ... f1=0.484  auc=0.856  gmean=0.604  time=13.1s
+  LightGBM             seed=42 ... f1=0.498  auc=0.866  gmean=0.680  time=4.7s
+  LightGBM             seed=123 ... f1=0.498  auc=0.866  gmean=0.680  time=5.2s
+  LightGBM             seed=456 ... f1=0.498  auc=0.866  gmean=0.680  time=5.3s
+  MLP                  seed=42 ... f1=0.421  auc=0.836  gmean=0.591  time=23.8s
+  MLP                  seed=123 ... f1=0.412  auc=0.849  gmean=0.590  time=37.8s
+  MLP                  seed=456 ... f1=0.428  auc=0.819  gmean=0.622  time=31.5s
+
+Results  -> /Users/dzelila/jit-llm-embeddings/results/results.csv
+Per-proj -> /Users/dzelila/jit-llm-embeddings/results/per_project.csv

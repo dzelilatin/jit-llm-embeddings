@@ -1,0 +1,14 @@
+\begin{table}[t]
+\centering
+\caption{Wilcoxon signed-rank tests on per-project F\textsubscript{1} (two-sided, Holm--Bonferroni corrected, $\alpha=0.05$). F\textsubscript{1} averaged over seeds and classifiers per project. Cliff's $\delta$: n\,=\,negligible ($<$0.147), s\,=\,small, m\,=\,medium, l\,=\,large ($\geq$0.474).}
+\label{tab:wilcoxon}
+\begin{tabular}{llrrrrcc}
+\toprule
+Backbone & Comp. & $n$ & $W$ & $p$ & $p_\text{HB}$ & Sig. & $\delta$ (mag.) \\
+\midrule
+codebert & A vs C & 21 & 0.0 & $9.54{\times}10^{-7$} & $2.86{\times}10^{-6$} & \checkmark & $-1.000$ (l) \\
+codebert & B vs C & 21 & 0.0 & $9.54{\times}10^{-7$} & $2.86{\times}10^{-6$} & \checkmark & $-1.000$ (l) \\
+codebert & A vs B & 21 & 40.0 & 0.007 & 0.007 & \checkmark & $-0.429$ (m) \\
+\bottomrule
+\end{tabular}
+\end{table}

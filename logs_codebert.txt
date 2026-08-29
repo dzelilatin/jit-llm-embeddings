@@ -1,0 +1,9 @@
+Model     : microsoft/codebert-base
+Device    : mps
+Batch size: 16
+
+Loading tokenizer and model ...
+  hidden_size=768
+  [train] encoding 16,374 commits ...
+    tokenizing 16374 commits...
+    short=11,020  long=5,354
