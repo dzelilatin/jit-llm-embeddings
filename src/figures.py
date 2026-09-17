@@ -1,13 +1,18 @@
 """
-Publication figure: mean F1 per classifier, 3 bars per group (configs A/B/C).
+Publication figures: mean F1 per classifier, 3 bars per group (configs A/B/C).
 
-x-axis  : 11 classifiers, sorted descending by hybrid (C) F1
+Two files are produced:
+  fig_f1_by_config.pdf    — single panel, default hyperparameters (3.5 × 2.6 in)
+  fig_f1_both_regimes.pdf — two panels side by side, default vs tuned (7.16 × 2.8 in)
+
+For the tuned panel, SVC in B_embeddings and C_hybrid falls back to default values
+because SVC was not included in the hyperparameter search for those configs.
+
+x-axis  : 11 classifiers, sorted descending by tuned hybrid (C) F1
 bars    : one per config — A metrics (blue), B embeddings (orange), C hybrid (red)
-legend  : 3 entries only, upper-right inside axes
+legend  : 3 entries, shared across panels
 labels  : rotated 45°, right-aligned, fontsize 6
 no title: caption goes in the LaTeX source
-
-Output: results/fig_f1_by_config.pdf  (3.5 × 2.6 in, 300 dpi)
 
 Usage:
     python src/figures.py
@@ -24,9 +29,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-RESULTS_DIR = Path(__file__).parent.parent / "results"
-RESULTS_CSV = RESULTS_DIR / "results.csv"
-FIG_PATH    = RESULTS_DIR / "fig_f1_by_config.pdf"
+RESULTS_DIR       = Path(__file__).parent.parent / "results"
+RESULTS_CSV       = RESULTS_DIR / "results.csv"
+RESULTS_TUNED_CSV = RESULTS_DIR / "results_tuned.csv"
+FIG_PATH          = RESULTS_DIR / "fig_f1_by_config.pdf"
+FIG_BOTH_PATH     = RESULTS_DIR / "fig_f1_both_regimes.pdf"
 
 CLF_ORDER = [
     "LogReg", "GaussianNB", "DecisionTree", "KNN", "SVC",
@@ -57,6 +64,20 @@ CONFIG_COLORS = {
     "B_embeddings": "#EE7733",   # orange
     "C_hybrid":     "#CC3311",   # red
 }
+
+
+def _load_agg(csv_path: Path, backbone_filter: str | None = None) -> pd.DataFrame:
+    df = pd.read_csv(csv_path)
+    if "smoke" in df.columns:
+        df = df[df["smoke"].isna() | (df["smoke"] == False)]  # noqa: E712
+    if backbone_filter is not None:
+        df = df[df["backbone"] == backbone_filter]
+    return (
+        df.groupby(["config", "clf"])["f1"]
+        .mean()
+        .unstack("config")
+        .reindex(columns=CONFIGS)
+    )
 
 
 def main(backbone_filter: str | None = None) -> None:
@@ -152,6 +173,98 @@ def main(backbone_filter: str | None = None) -> None:
     _print_table(agg)
 
 
+def make_both_regimes(backbone_filter: str | None = None) -> None:
+    for path in (RESULTS_CSV, RESULTS_TUNED_CSV):
+        if not path.exists():
+            sys.exit(f"Missing {path}")
+
+    agg_def   = _load_agg(RESULTS_CSV, backbone_filter)
+    agg_tuned = _load_agg(RESULTS_TUNED_CSV, backbone_filter)
+
+    # SVC was not tuned for B_embeddings / C_hybrid → fill from default
+    if "SVC" in agg_def.index:
+        if "SVC" not in agg_tuned.index:
+            agg_tuned.loc["SVC"] = float("nan")
+        for cfg in ("B_embeddings", "C_hybrid"):
+            if cfg in agg_def.columns:
+                agg_tuned.loc["SVC", cfg] = agg_def.loc["SVC", cfg]
+
+    # x-axis order: sort by tuned C_hybrid F1, restrict to known classifiers
+    sort_key  = agg_tuned.get("C_hybrid", pd.Series(0.0, index=agg_tuned.index))
+    clf_order = [c for c in sort_key.sort_values(ascending=False).index if c in CLF_SHORT]
+
+    agg_def   = agg_def.reindex(clf_order)
+    agg_tuned = agg_tuned.reindex(clf_order)
+
+    n_clfs    = len(clf_order)
+    x         = np.arange(n_clfs)
+    bar_width  = 0.75 / len(CONFIGS)
+    offsets    = np.array([-1, 0, 1]) * bar_width
+
+    # Shared y-axis ceiling across both panels
+    all_vals = np.concatenate([
+        agg_def.values[~np.isnan(agg_def.values)],
+        agg_tuned.values[~np.isnan(agg_tuned.values)],
+    ])
+    y_max = min(1.0, all_vals.max() * 1.18)
+
+    fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(7.16, 2.8), sharey=True)
+
+    legend_handles: list = []
+    legend_labels:  list = []
+
+    for panel_idx, (ax, agg, title) in enumerate([
+        (ax_l, agg_def,   "Default hyperparameters"),
+        (ax_r, agg_tuned, "Tuned hyperparameters"),
+    ]):
+        for j, cfg in enumerate(CONFIGS):
+            vals = agg[cfg].fillna(0).values if cfg in agg.columns else np.zeros(n_clfs)
+            bars = ax.bar(
+                x + offsets[j],
+                vals,
+                width=bar_width * 0.92,
+                color=CONFIG_COLORS[cfg],
+                edgecolor="white",
+                linewidth=0.3,
+            )
+            if panel_idx == 0:
+                legend_handles.append(bars[0])
+                legend_labels.append(CONFIG_LABELS[cfg])
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(
+            [CLF_SHORT[c] for c in clf_order],
+            rotation=45, ha="right", fontsize=6,
+        )
+        ax.tick_params(axis="y", labelsize=6)
+        ax.tick_params(axis="x", length=0)
+        ax.yaxis.grid(True, linewidth=0.4, color="0.88")
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_title(title, fontsize=7)
+
+    ax_l.set_ylabel("Mean F1", fontsize=7)
+    ax_l.set_ylim(0, y_max)   # sharey=True propagates to ax_r
+
+    # Single shared legend, placed in the right panel
+    ax_r.legend(
+        legend_handles,
+        legend_labels,
+        fontsize=6,
+        loc="upper right",
+        framealpha=0.85,
+        edgecolor="0.8",
+        handlelength=1.0,
+        handleheight=0.8,
+        borderpad=0.5,
+    )
+
+    fig.tight_layout()
+    fig.savefig(FIG_BOTH_PATH, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved → {FIG_BOTH_PATH}")
+
+
 def _print_table(agg: pd.DataFrame) -> None:
     col_w = 13
     header = f"{'Classifier':20s}" + "".join(
@@ -172,3 +285,4 @@ if __name__ == "__main__":
     parser.add_argument("--backbone", default=None)
     args = parser.parse_args()
     main(backbone_filter=args.backbone)
+    make_both_regimes(backbone_filter=args.backbone)

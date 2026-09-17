@@ -1,0 +1,170 @@
+{
+  "untuned_defaults": {
+    "classifiers": [
+      "GaussianNB",
+      "DecisionTree",
+      "KNN",
+      "SVC",
+      "RandomForest",
+      "AdaBoost"
+    ],
+    "note": "Not tuned; train.py library defaults apply."
+  },
+  "LightGBM": {
+    "A_metrics": {
+      "kwargs": {
+        "n_estimators": 213,
+        "learning_rate": 0.010707179862193956,
+        "max_depth": 4,
+        "num_leaves": 138,
+        "min_child_samples": 32,
+        "subsample": 0.67534057469815,
+        "colsample_bytree": 0.753550841329234
+      },
+      "val_f1": 0.345411,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "B_embeddings": {
+      "kwargs": {
+        "n_estimators": 243,
+        "learning_rate": 0.08197777842138583,
+        "max_depth": 4,
+        "num_leaves": 149,
+        "min_child_samples": 69,
+        "subsample": 0.927310075767242,
+        "colsample_bytree": 0.7051778030507617
+      },
+      "val_f1": 0.347754,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "C_hybrid": {
+      "kwargs": {
+        "n_estimators": 440,
+        "learning_rate": 0.030834348179355788,
+        "max_depth": 10,
+        "num_leaves": 19,
+        "min_child_samples": 98,
+        "subsample": 0.9162213204002109,
+        "colsample_bytree": 0.6061695553391381
+      },
+      "val_f1": 0.591006,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    }
+  },
+  "XGBoost": {
+    "A_metrics": {
+      "kwargs": {
+        "n_estimators": 279,
+        "learning_rate": 0.002295655652229249,
+        "max_depth": 9,
+        "min_child_weight": 12,
+        "subsample": 0.5041013241948311,
+        "colsample_bytree": 0.8030401346921
+      },
+      "val_f1": 0.374065,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "B_embeddings": {
+      "kwargs": {
+        "n_estimators": 159,
+        "learning_rate": 0.08115967267009595,
+        "max_depth": 3,
+        "min_child_weight": 9,
+        "subsample": 0.8314676817702304,
+        "colsample_bytree": 0.6455171470677006
+      },
+      "val_f1": 0.341772,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "C_hybrid": {
+      "kwargs": {
+        "n_estimators": 255,
+        "learning_rate": 0.08810003129071789,
+        "max_depth": 4,
+        "min_child_weight": 11,
+        "subsample": 0.7962072844310213,
+        "colsample_bytree": 0.5232252063599989
+      },
+      "val_f1": 0.570829,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    }
+  },
+  "LogReg": {
+    "A_metrics": {
+      "kwargs": {
+        "C": 0.00010265315154995268,
+        "penalty": "l2",
+        "solver": "lbfgs"
+      },
+      "val_f1": 0.332577,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "B_embeddings": {
+      "kwargs": {
+        "C": 0.002498713568466946,
+        "penalty": "l2",
+        "solver": "lbfgs"
+      },
+      "val_f1": 0.330215,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "C_hybrid": {
+      "kwargs": {
+        "C": 0.0739920406944169,
+        "penalty": "l2",
+        "solver": "lbfgs"
+      },
+      "val_f1": 0.386675,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    }
+  },
+  "MLP": {
+    "A_metrics": {
+      "kwargs": {
+        "hidden_layer_sizes": [
+          487,
+          487,
+          487
+        ],
+        "alpha": 0.025920716078170973,
+        "learning_rate_init": 0.0037957106912645407
+      },
+      "val_f1": 0.185471,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "B_embeddings": {
+      "kwargs": {
+        "hidden_layer_sizes": [
+          284
+        ],
+        "alpha": 0.0005342937261279777,
+        "learning_rate_init": 0.0003823475224675188
+      },
+      "val_f1": 0.328767,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    },
+    "C_hybrid": {
+      "kwargs": {
+        "hidden_layer_sizes": [
+          107
+        ],
+        "alpha": 1.7073967431528103e-05,
+        "learning_rate_init": 0.005399484409787433
+      },
+      "val_f1": 0.475556,
+      "n_trials": 20,
+      "date": "2026-09-10"
+    }
+  }
+}

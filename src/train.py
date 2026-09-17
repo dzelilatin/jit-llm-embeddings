@@ -21,6 +21,8 @@ Outputs (appended, so a crashed run can resume)
   results/results.csv      — one row per (clf, config, backbone, seed)
   results/per_project.csv  — same, split by project on the test set
                              (Wilcoxon needs per-project scores)
+  A (backbone, config, clf, seed) cell already present in the results CSV
+  is skipped on the next run — a crash or interrupt doesn't mean starting over.
 
 Usage
   # full run after embeddings are cached:
@@ -33,10 +35,14 @@ Usage
 
   # both backbones:
   python src/train.py --backbone codebert graphcodebert
+
+  # tuned final run, skipping a slow/untuned classifier:
+  python src/train.py --tuned --skip SVC
 """
 
 import argparse
 import csv
+import json
 import sys
 import time
 import warnings
@@ -319,6 +325,32 @@ PER_PROJECT_FIELDS = [
 SMOKE_RESULT_FIELDS      = ["smoke", "test_split_type"] + RESULT_FIELDS
 SMOKE_PER_PROJECT_FIELDS = ["smoke", "test_split_type"] + PER_PROJECT_FIELDS
 
+TUNED_RESULTS_CSV     = RESULTS_DIR / "results_tuned.csv"
+TUNED_PER_PROJECT_CSV = RESULTS_DIR / "per_project_tuned.csv"
+
+
+def _load_tuned_params(path: Path) -> dict:
+    """Load best_params.json. Returns {} with a warning if absent."""
+    if not path.exists():
+        print(f"  WARNING: --tuned specified but {path} not found. Using defaults.")
+        return {}
+    with open(path) as f:
+        data = json.load(f)
+    tuned = [k for k in data if k != "untuned_defaults"]
+    print(f"  Loaded tuned params for: {tuned}")
+    return data
+
+
+def _apply_tuned_params(clf, clf_name: str, config: str, tuned_params: dict) -> None:
+    """Apply stored kwargs from best_params.json via set_params. No-op if absent."""
+    entry = tuned_params.get(clf_name, {}).get(config, {})
+    if not entry:
+        return
+    kwargs = dict(entry["kwargs"])
+    if clf_name == "MLP" and "hidden_layer_sizes" in kwargs:
+        kwargs["hidden_layer_sizes"] = tuple(kwargs["hidden_layer_sizes"])
+    clf.set_params(**kwargs)
+
 
 def _append_csv(path: Path, fields: list[str], row: dict) -> None:
     write_header = not path.exists()
@@ -327,6 +359,23 @@ def _append_csv(path: Path, fields: list[str], row: dict) -> None:
         if write_header:
             w.writeheader()
         w.writerow({k: row.get(k, "") for k in fields})
+
+
+def _existing_cells(path: Path) -> set[tuple[str, str, str, int]]:
+    """
+    (backbone, config, clf, seed) cells already recorded in a results CSV.
+    Used to resume a crashed/interrupted run without redoing finished cells.
+    """
+    if not path.exists():
+        return set()
+    cells = set()
+    with open(path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                cells.add((row["backbone"], row["config"], row["clf"], int(row["seed"])))
+            except (KeyError, ValueError):
+                continue
+    return cells
 
 # ---------------------------------------------------------------------------
 # Smoke-mode helpers
@@ -403,20 +452,42 @@ def run(
     test_df: pd.DataFrame,
     test_label: str = "test",
     is_smoke: bool = False,
+    is_tuned: bool = False,
+    tuned_params: dict | None = None,
 ) -> None:
-    # Route output files based on mode — smoke results must never mix with real results
-    res_csv  = SMOKE_RESULTS_CSV     if is_smoke else RESULTS_CSV
-    proj_csv = SMOKE_PER_PROJECT_CSV if is_smoke else PER_PROJECT_CSV
-    res_fields  = SMOKE_RESULT_FIELDS      if is_smoke else RESULT_FIELDS
-    proj_fields = SMOKE_PER_PROJECT_FIELDS if is_smoke else PER_PROJECT_FIELDS
+    # Route output files — smoke, tuned, and default results must never mix
+    if is_smoke:
+        res_csv     = SMOKE_RESULTS_CSV
+        proj_csv    = SMOKE_PER_PROJECT_CSV
+        res_fields  = SMOKE_RESULT_FIELDS
+        proj_fields = SMOKE_PER_PROJECT_FIELDS
+    elif is_tuned:
+        res_csv     = TUNED_RESULTS_CSV
+        proj_csv    = TUNED_PER_PROJECT_CSV
+        res_fields  = RESULT_FIELDS
+        proj_fields = PER_PROJECT_FIELDS
+    else:
+        res_csv     = RESULTS_CSV
+        proj_csv    = PER_PROJECT_CSV
+        res_fields  = RESULT_FIELDS
+        proj_fields = PER_PROJECT_FIELDS
 
     n_neg = int((train_df["label"] == 0).sum())
     n_pos = int((train_df["label"] == 1).sum())
     pos_weight = n_neg / n_pos
+    output_label = (
+        "smoke_results.csv" if is_smoke else
+        "results_tuned.csv" if is_tuned else
+        "results.csv"
+    )
     print(f"  pos_weight={pos_weight:.2f}  test_label='{test_label}'  "
-          f"output={'smoke_results.csv' if is_smoke else 'results.csv'}\n")
+          f"output={output_label}\n")
 
     projects_test = test_df["project"].values
+
+    done = _existing_cells(res_csv)
+    if done:
+        print(f"  Resuming: {len(done)} cell(s) already in {res_csv.name}, will be skipped.\n")
 
     for config in CONFIGS:
         print(f"--- Config {config} ---")
@@ -432,8 +503,14 @@ def run(
 
         for clf_name in clf_names:
             for seed in SEEDS:
+                if (backbone, config, clf_name, seed) in done:
+                    print(f"  {clf_name:20s} seed={seed} ... skipped (already in {res_csv.name})")
+                    continue
+
                 clfs = make_classifiers(seed, pos_weight)
                 clf  = clfs[clf_name]
+                if is_tuned and tuned_params:
+                    _apply_tuned_params(clf, clf_name, config, tuned_params)
 
                 print(f"  {clf_name:20s} seed={seed} ... ", end="", flush=True)
                 t0 = time.time()
@@ -499,14 +576,30 @@ def main() -> None:
         help="Which limit-N cache to use for --smoke. "
              "Default: auto-detect the largest available.",
     )
+    parser.add_argument(
+        "--tuned", action="store_true",
+        help="Load results/best_params.json and apply tuned hyperparameters. "
+             "Outputs to results_tuned.csv and per_project_tuned.csv. "
+             "Never overwrites results.csv or per_project.csv.",
+    )
+    parser.add_argument(
+        "--skip", nargs="+", default=[], metavar="CLF",
+        help="Classifier name(s) to skip entirely (e.g. --skip SVC). "
+             "Skipped classifiers are simply absent from the output CSVs.",
+    )
     args = parser.parse_args()
 
     for b in args.backbone:
         if b not in BACKBONES:
             parser.error(f"Unknown backbone '{b}'. Choose from: {BACKBONES}")
 
+    all_clf_names = list(make_classifiers(42, 1.0).keys())
+    for c in args.skip:
+        if c not in all_clf_names:
+            parser.error(f"Unknown classifier '{c}' in --skip. Choose from: {all_clf_names}")
+
     if args.smoke:
-        clf_names = SMOKE_CLFS
+        clf_names = [c for c in SMOKE_CLFS if c not in args.skip]
         for backbone in args.backbone:
             limit = args.smoke_limit or _detect_smoke_limit(backbone)
             if limit is None:
@@ -523,10 +616,15 @@ def main() -> None:
             run(backbone, clf_names, limit, train_df, test_df, test_label,
                 is_smoke=True)
     else:
-        clf_names = list(make_classifiers(42, 1.0).keys())
+        tuned_params: dict | None = None
+        if args.tuned:
+            tuned_params = _load_tuned_params(RESULTS_DIR / "best_params.json")
+
+        clf_names = [c for c in all_clf_names if c not in args.skip]
         for backbone in args.backbone:
+            run_label = "TUNED RUN" if args.tuned else "FULL RUN"
             print(f"\n{'='*60}")
-            print(f"FULL RUN  backbone={backbone}")
+            print(f"{run_label}  backbone={backbone}")
             print(f"{'='*60}")
             print("Loading data ...")
             splits: dict[str, pd.DataFrame] = {}
@@ -536,7 +634,8 @@ def main() -> None:
                 print(f"  {split:6s}  {len(splits[split]):>6} rows  "
                       f"buggy={int(splits[split]['label'].sum())}")
             run(backbone, clf_names, None,
-                splits["train"], splits["test"], "test", is_smoke=False)
+                splits["train"], splits["test"], "test",
+                is_smoke=False, is_tuned=args.tuned, tuned_params=tuned_params)
 
 
 if __name__ == "__main__":
