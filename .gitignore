@@ -4,3 +4,5 @@ cache/
 results/*.npy
 __pycache__/
 *.pyc
+logs_*.txt
+JIT_LLM_Embeddings-*.pdf
