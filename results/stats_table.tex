@@ -1,14 +1,18 @@
 \begin{table}[t]
 \centering
-\caption{Wilcoxon signed-rank tests on per-project F\textsubscript{1} (two-sided, Holm--Bonferroni corrected, $\alpha=0.05$). F\textsubscript{1} averaged over seeds and classifiers per project. Cliff's $\delta$: n\,=\,negligible ($<$0.147), s\,=\,small, m\,=\,medium, l\,=\,large ($\geq$0.474).}
+\caption{Wilcoxon signed-rank tests on per-project F\textsubscript{1} (two-sided, exact $p$, Holm--Bonferroni corrected within each regime, $\alpha=0.05$). F\textsubscript{1} averaged over seeds and classifiers. Classifiers not tuned in a given cell keep their default result in the tuned regime. Won\,=\,projects on which the right-hand configuration has the higher F\textsubscript{1}. Cliff's $\delta$: n\,=\,negligible ($<$0.147), s\,=\,small, m\,=\,medium, l\,=\,large ($\geq$0.474).}
 \label{tab:wilcoxon}
-\begin{tabular}{llrrrrcc}
+\begin{tabular}{lllrrrrccc}
 \toprule
-Backbone & Comp. & $n$ & $W$ & $p$ & $p_\text{HB}$ & Sig. & $\delta$ (mag.) \\
+Backbone & Regime & Comp. & $n$ & $W$ & $p$ & $p_\text{HB}$ & Sig. & $\delta$ (mag.) & Won \\
 \midrule
-codebert & A vs C & 21 & 0.0 & $9.54{\times}10^{-7$} & $2.86{\times}10^{-6$} & \checkmark & $-1.000$ (l) \\
-codebert & B vs C & 21 & 0.0 & $9.54{\times}10^{-7$} & $2.86{\times}10^{-6$} & \checkmark & $-1.000$ (l) \\
-codebert & A vs B & 21 & 40.0 & 0.007 & 0.007 & \checkmark & $-0.429$ (m) \\
+codebert & default & A vs C & 21 & 0.0 & $9.54{\times}10^{-7}$ & $2.86{\times}10^{-6}$ & \checkmark & $-1.000$ (l) & 21/21 \\
+codebert & default & B vs C & 21 & 0.0 & $9.54{\times}10^{-7}$ & $2.86{\times}10^{-6}$ & \checkmark & $-1.000$ (l) & 21/21 \\
+codebert & default & A vs B & 21 & 40.0 & 0.007 & 0.007 & \checkmark & $-0.429$ (m) & 15/21 \\
+\midrule
+codebert & tuned & A vs C & 21 & 0.0 & $9.54{\times}10^{-7}$ & $2.86{\times}10^{-6}$ & \checkmark & $-1.000$ (l) & 21/21 \\
+codebert & tuned & B vs C & 21 & 4.0 & $6.68{\times}10^{-6}$ & $1.34{\times}10^{-5}$ & \checkmark & $-0.905$ (l) & 20/21 \\
+codebert & tuned & A vs B & 21 & 41.0 & 0.008 & 0.008 & \checkmark & $-0.429$ (m) & 15/21 \\
 \bottomrule
 \end{tabular}
 \end{table}

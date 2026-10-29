@@ -1,0 +1,7 @@
+backbone,regime,config,clf,f1,auc_roc,gmean,precision,recall,mcc
+codebert,default,A_metrics,GradientBoosting,0.2471,0.6718,0.5937,0.1714,0.4421,0.1616
+codebert,default,B_embeddings,SVC,0.3642,0.8152,0.7164,0.2584,0.6168,0.3117
+codebert,default,C_hybrid,LightGBM,0.4978,0.8658,0.6805,0.5122,0.4842,0.4519
+codebert,tuned,A_metrics,LightGBM,0.2736,0.7187,0.6386,0.1855,0.5207,0.1992
+codebert,tuned,B_embeddings,LogReg,0.3364,0.8172,0.7446,0.2174,0.7432,0.3014
+codebert,tuned,C_hybrid,LightGBM,0.5231,0.8706,0.7181,0.5046,0.5432,0.4764

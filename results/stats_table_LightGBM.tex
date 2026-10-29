@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Wilcoxon signed-rank tests on per-project F\textsubscript{1} (two-sided, exact $p$, Holm--Bonferroni corrected within each regime, $\alpha=0.05$). LightGBM only. Classifiers not tuned in a given cell keep their default result in the tuned regime. Won\,=\,projects on which the right-hand configuration has the higher F\textsubscript{1}. Cliff's $\delta$: n\,=\,negligible ($<$0.147), s\,=\,small, m\,=\,medium, l\,=\,large ($\geq$0.474).}
+\label{tab:wilcoxon}
+\begin{tabular}{lllrrrrccc}
+\toprule
+Backbone & Regime & Comp. & $n$ & $W$ & $p$ & $p_\text{HB}$ & Sig. & $\delta$ (mag.) & Won \\
+\midrule
+codebert & default & A vs C & 21 & 1.0 & $1.91{\times}10^{-6}$ & $5.72{\times}10^{-6}$ & \checkmark & $-0.905$ (l) & 20/21 \\
+codebert & default & B vs C & 21 & 20.0 & $3.54{\times}10^{-4}$ & $7.08{\times}10^{-4}$ & \checkmark & $-0.810$ (l) & 19/21 \\
+codebert & default & A vs B & 21 & 51.0 & 0.023 & 0.023 & \checkmark & $-0.333$ (m) & 14/21 \\
+\midrule
+codebert & tuned & A vs C & 21 & 0.0 & $9.54{\times}10^{-7}$ & $2.86{\times}10^{-6}$ & \checkmark & $-1.000$ (l) & 21/21 \\
+codebert & tuned & B vs C & 21 & 9.0 & $3.15{\times}10^{-5}$ & $6.29{\times}10^{-5}$ & \checkmark & $-0.905$ (l) & 20/21 \\
+codebert & tuned & A vs B & 21 & 48.0 & 0.018 & 0.018 & \checkmark & $-0.714$ (l) & 18/21 \\
+\bottomrule
+\end{tabular}
+\end{table}
