@@ -8,8 +8,10 @@ latest training commit of that same project.
 A chronological split should leave few or no test commits predating the
 training maximum. Author dates diverge from commit dates under rebasing,
 cherry-picking, and externally contributed patches, so a small residual is
-expected; a random split would put roughly half of each project's test commits
-below the training maximum.
+expected; under a random split nearly all (about 99.8% in a simulation with the
+same per-project split sizes) of each project's test commits would predate the
+training maximum. The random-split figure is reproduced by
+src/check_split_random.py.
 
 Usage:
     python src/check_split.py

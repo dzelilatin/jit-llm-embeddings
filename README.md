@@ -59,7 +59,7 @@ python src/summary_table.py
 python src/figures.py
 ```
 
-`train.py` appends to its CSV files and skips cells that already exist, so an interrupted run can be resumed. `src/check_split.py` verifies the temporal integrity of the published split.
+`train.py` appends to its CSV files and skips cells that already exist, so an interrupted run can be resumed. `src/check_split.py` verifies the temporal integrity of the published split, and `src/check_split_random.py` simulates random splits with the same per-project sizes as a reference (about 99.8% of test commits would predate the training maximum, against 2.9% for the published split). Both only read the data.
 
 SVC and Gradient Boosting were not tuned because a single fit on the 768- and 782-dimensional configurations takes several minutes. In the tuned regime, `stats.py` and `summary_table.py` use the default result for any cell without a tuned result.
 
@@ -72,7 +72,7 @@ SVC and Gradient Boosting were not tuned because a single fit on the 768- and 78
 | `results/per_project.csv`, `per_project_tuned.csv` | the same, split by project on the test set |
 | `results/best_params.json` | tuned hyperparameters and their validation F1 |
 | `results/stats_table.tex`, `stats_table_LightGBM.tex` | Wilcoxon tests (exact p, Holm-Bonferroni correction, Cliff's delta) |
-| `results/best_models.csv` | best classifier per configuration with F1, AUC, G-Mean, precision, recall, MCC |
+| `results/best_models.csv` | best classifier per configuration with F1, AUC, G-Mean, precision, recall, MCC. Selected by AUC-ROC, whereas the paper's tables select by F1 (see Notes) |
 | `results/all_models_mean.csv` | mean over seeds for every classifier, configuration and regime |
 | `results/fig_f1_*.pdf` | F1 per classifier and configuration |
 
@@ -81,4 +81,5 @@ SVC and Gradient Boosting were not tuned because a single fit on the 768- and 78
 - The commit message is not embedded. Added and removed lines are sorted lexicographically because the benchmark stores them as unordered sets.
 - Embeddings are extracted once with the frozen encoder; no fine-tuning.
 - The decision threshold is 0.5 throughout.
+- `results/best_models.csv` selects the best classifier per configuration by AUC-ROC, while the paper's tables (best classifier per configuration) select by F1. The committed file therefore differs from the paper's tables; `all_models_mean.csv` contains the numbers for both selections. Running `python src/summary_table.py` selects by F1 (its default) and overwrites `best_models.csv`; use `--by auc_roc` to reproduce the committed file.
 - The thesis that extends this study to a second benchmark has a proof of concept on Apache Camel in [thesis-jit-poc](https://github.com/dzelilatin/thesis-jit-poc).
